@@ -91,12 +91,12 @@ class UniformPoseCommand(CommandTerm):
 
     def _update_metrics(self):
         # transform command from base frame to simulation world frame
-        self.pose_command_w[:, :3], self.pose_command_w[:, 3:] = combine_frame_transforms(
-            self.robot.data.root_pos_w,
-            self.robot.data.root_quat_w,
-            self.pose_command_b[:, :3],
-            self.pose_command_b[:, 3:],
-        )
+        # self.pose_command_w[:, :3], self.pose_command_w[:, 3:] = combine_frame_transforms(
+        #     self.robot.data.root_pos_w,
+        #     self.robot.data.root_quat_w,
+        #     self.pose_command_b[:, :3],
+        #     self.pose_command_b[:, 3:],
+        # )
         # compute the error
         pos_error, rot_error = compute_pose_error(
             self.pose_command_w[:, :3],
@@ -122,6 +122,13 @@ class UniformPoseCommand(CommandTerm):
         quat = quat_from_euler_xyz(euler_angles[:, 0], euler_angles[:, 1], euler_angles[:, 2])
         # make sure the quaternion has real part as positive
         self.pose_command_b[env_ids, 3:] = quat_unique(quat) if self.cfg.make_quat_unique else quat
+
+        self.pose_command_w[env_ids, :3], self.pose_command_w[env_ids, 3:] = combine_frame_transforms(
+            self.robot.data.root_pos_w[env_ids],
+            self.robot.data.root_quat_w[env_ids],
+            self.pose_command_b[env_ids, :3],
+            self.pose_command_b[env_ids, 3:],
+        )
 
     def _update_command(self):
         pass
